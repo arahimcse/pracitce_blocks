@@ -4,46 +4,48 @@ return array(
 	'practice-block' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
-		'name' => 'create-block/practice-block',
+		'name' => 'practice-block/extended-query-loop',
 		'version' => '0.1.0',
-		'title' => 'Practice Block',
+		'title' => 'Extended Query Loop',
 		'category' => 'widgets',
-		'description' => 'Example block scaffolded with Create Block tool.',
-		'example' => array(
-			
+		'supports' => array(
+			'html' => false
 		),
 		'attributes' => array(
-			'showStartingYear' => array(
-				'type' => 'boolean'
+			'postType' => array(
+				'type' => 'string',
+				'default' => 'post'
 			),
-			'startingYear' => array(
-				'type' => 'string'
+			'postsPerPage' => array(
+				'type' => 'number',
+				'default' => 5
+			),
+			'orderby' => array(
+				'type' => 'string',
+				'default' => 'date'
+			),
+			'order' => array(
+				'type' => 'string',
+				'default' => 'desc'
+			),
+			'taxonomy' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'term' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'metaKey' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'metaValue' => array(
+				'type' => 'string',
+				'default' => ''
 			)
 		),
-		'supports' => array(
-			'html' => true,
-			'color' => array(
-				'text' => true,
-				'background' => true,
-				'link' => true,
-				'heading' => true,
-				'gradients' => true,
-				'button' => true,
-				'enableContrastChecker' => true
-			),
-			'layout' => true,
-			'typography' => array(
-				'fontSize' => true,
-				'fitText' => true,
-				'lineHeight' => true,
-				'textAlign' => true
-			)
-		),
-		'textdomain' => 'practice-block',
-		'editorScript' => 'file:./index.js',
-		'editorStyle' => 'file:./index.css',
-		'style' => 'file:./style-index.css',
-		'render' => 'file:./render.php',
-		'viewScript' => 'file:./view.js'
+		'editorScript' => 'file:./build/index.js',
+		'render' => 'file:./render.php'
 	)
 );

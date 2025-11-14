@@ -1,43 +1,23 @@
 {
-	"$schema": "https://schemas.wp.org/trunk/block.json",
-	"apiVersion": 3,
-	"name": "create-block/practice-block",
-	"version": "0.1.0",
-	"title": "Practice Block",
-	"category": "widgets",
-	"description": "Example block scaffolded with Create Block tool.",
-	"example": {},
-	"attributes": {
-		"showStartingYear":{
-			"type":"boolean"
-		},
-		"startingYear":{
-			"type":"string"
-		}
-	},
-	"supports": {
-		"html": true,
-		"color":{
-			"text": true,
-			"background": true,
-			"link": true,
-			"heading": true,
-			"gradients": true,
-			"button": true,
-			"enableContrastChecker": true
-		},
-		"layout": true,
-		"typography": {
-			"fontSize": true,
-			"fitText": true,
-			"lineHeight": true,
-			"textAlign": true
-		}
-	},
-	"textdomain": "practice-block",
-	"editorScript": "file:./index.js",
-	"editorStyle": "file:./index.css",
-	"style": "file:./style-index.css",
-	"render": "file:./render.php",
-	"viewScript": "file:./view.js"
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "practice-block/extended-query-loop",
+  "version": "0.1.0",
+  "title": "Extended Query Loop",
+  "category": "widgets",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "postType": { "type": "string", "default": "post" },
+    "postsPerPage": { "type": "number", "default": 5 },
+    "orderby": { "type": "string", "default": "date" },
+    "order": { "type": "string", "default": "desc" },
+    "taxonomy": { "type": "string", "default": "" },
+    "term": { "type": "string", "default": "" },
+    "metaKey": { "type": "string", "default": "" },
+    "metaValue": { "type": "string", "default": "" }
+  },
+  "editorScript": "file:./build/index.js",
+  "render": "file:./render.php"
 }

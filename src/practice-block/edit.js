@@ -1,86 +1,92 @@
-
-/**
- * Retrieves the translation of text.
- *
- * @see https://developer.wordpress.org/block-editor/reference-guides/packages/packages-i18n/
- */
+import { Fragment } from '@wordpress/element';
+import { InspectorControls } from '@wordpress/block-editor';
+import { PanelBody, SelectControl, TextControl, RangeControl } from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-
-/**
- * React hook that is used to mark the block wrapper element.
- * It provides all the necessary props like the class name.
- *
- * @see https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-editor/#useblockprops
- */
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
-import { PanelBody, TextControl, ToggleControl } from '@wordpress/components';
-/**
- * Lets webpack process CSS, SASS or SCSS files referenced in JavaScript files.
- * Those files can contain any CSS code that gets applied to the editor.
- *
- * @see https://www.npmjs.com/package/@wordpress/scripts#using-css
- */
 import './editor.scss';
 
-/**
- * The edit function describes the structure of your block in the context of the
- * editor. This represents what the editor will render when the block is used.
- *
- * @see https://developer.wordpress.org/block-editor/reference-guides/block-api/block-edit-save/#edit
- *
- * @return {Element} Element to render.
- */
-/**
- * 
- * @returns set current year
- */
-import { useSelect } from '@wordpress/data';
-import { store as coreDataStore } from '@wordpress/core-data';
-
 export default function Edit( { attributes, setAttributes } ) {
+    const { postType, postsPerPage, taxonomy, term, metaKey, metaValue, orderby, order } = attributes;
+
+    // Fetch taxonomies for the selected post type for dropdown (editor-only)
     const taxonomies = useSelect( ( select ) => {
-    return select( coreDataStore ).getTaxonomies( { type: 'post' } );
+        if ( ! postType ) return [];
+        const all = select( 'core' ).getTaxonomies();
+        if ( ! all ) return [];
+        return Object.values(all).filter(t => t.types && t.types.includes(postType));
+    }, [postType] );
 
-    // Equivalent to:
-    // select( coreDataStore ).getEntityRecords( 'root', 'taxonomy', { type: 'post' } );
-} );
-    console.log(taxonomies);
-    const { showStartingYear, startingYear } = attributes;
-    const currentYear = new Date().getFullYear().toString();
+    const taxonomyOptions = [{ label: __('— Select —'), value: '' }, ...taxonomies.map(t => ({ label: t.labels.name, value: t.slug }))];
 
-    let displayDate;
-    if( showStartingYear && startingYear)
-    {
-        displayDate = startingYear + '-'+currentYear;
-    } else {
-        displayDate = currentYear;
-    }
     return (
-        <>
+        <Fragment>
             <InspectorControls>
-                <PanelBody title={ __( 'Settings', 'practice-block' ) }>
-                    <ToggleControl 
-                        checked={ !! showStartingYear}
-                        label={__('Show Starting Year', 'practice-block')}
-                        onChange={()=>setAttributes({showStartingYear: !showStartingYear})}
+                <PanelBody title={ __('Query Settings') } initialOpen={ true }>
+                    <SelectControl
+                        label={ __('Post type') }
+                        value={ postType }
+                        options={ [
+                            { label: 'Post', value: 'post' },
+                            { label: 'Page', value: 'page' },
+                            // You can dynamically populate — simplified here
+                        ] }
+                        onChange={ (val) => setAttributes({ postType: val }) }
                     />
-                    {
-                        showStartingYear && (<TextControl
-                            __nextHasNoMarginBottom
-                            __next40pxDefaultSize
-                            label={__(
-                                'Starting year',
-                                'practice-block'
-                            )}
-                            value={startingYear || ''}
-                            onChange={(value) =>
-                                setAttributes({ startingYear: value })
-                            }
-                        />)
-                    }
+                    <RangeControl
+                        label={ __('Posts per page') }
+                        value={ postsPerPage }
+                        onChange={ (val) => setAttributes({ postsPerPage: val }) }
+                        min={1}
+                        max={20}
+                    />
+                    <SelectControl
+                        label={ __('Taxonomy') }
+                        value={ taxonomy }
+                        options={ taxonomyOptions }
+                        onChange={ (val) => setAttributes({ taxonomy: val, term: '' }) }
+                    />
+                    <TextControl
+                        label={ __('Term (slug)') }
+                        help={ __('Enter the term slug to filter by') }
+                        value={ term }
+                        onChange={ (val) => setAttributes({ term: val }) }
+                    />
+                    <TextControl
+                        label={ __('Meta key') }
+                        value={ metaKey }
+                        onChange={ (val) => setAttributes({ metaKey: val }) }
+                    />
+                    <TextControl
+                        label={ __('Meta value') }
+                        value={ metaValue }
+                        onChange={ (val) => setAttributes({ metaValue: val }) }
+                    />
+                    <SelectControl
+                        label={ __('Order by') }
+                        value={ orderby }
+                        options={ [
+                            { label: 'Date', value: 'date' },
+                            { label: 'Title', value: 'title' },
+                            { label: 'Meta value', value: 'meta_value' }
+                        ] }
+                        onChange={ (val) => setAttributes({ orderby: val }) }
+                    />
+                    <SelectControl
+                        label={ __('Order') }
+                        value={ order }
+                        options={ [
+                            { label: 'Descending', value: 'desc' },
+                            { label: 'Ascending', value: 'asc' }
+                        ] }
+                        onChange={ (val) => setAttributes({ order: val }) }
+                    />
                 </PanelBody>
             </InspectorControls>
-            <p { ...useBlockProps() }>© { displayDate }</p>
-        </>
+
+            <div className="eql-editor-placeholder">
+                <p>{ __('Extended Query Loop — preview will appear on the front-end.') }</p>
+                <p><strong>{ postsPerPage }</strong> posts · { taxonomy ? taxonomy + (term ? ` · ${term}` : '') : 'No taxonomy filter' }</p>
+            </div>
+        </Fragment>
     );
 }
